@@ -25,6 +25,7 @@ import com.daniel.descuentosapp.presentation.components.MainTextField
 import com.daniel.descuentosapp.presentation.components.TwoCards
 import com.daniel.descuentosapp.presentation.shared.MainOutlinedButton
 import com.daniel.descuentosapp.presentation.shared.Space
+import com.daniel.descuentosapp.viewModels.CalculateViewModel
 
 /***
  * Project: Descuentos App
@@ -35,7 +36,7 @@ import com.daniel.descuentosapp.presentation.shared.Space
  **/
 
 @Composable
-fun HomeView(){
+fun HomeView(calculateViewModel: CalculateViewModel){
     Scaffold(
         topBar = {
             CenterAppBar(
@@ -44,12 +45,12 @@ fun HomeView(){
             )
         }
     ) {
-        ContentHomeView(it)
+        ContentHomeView(it, calculateViewModel)
     }
 }
 
 @Composable
-fun ContentHomeView(paddingValues: PaddingValues){
+fun ContentHomeView(paddingValues: PaddingValues, calculateViewModel: CalculateViewModel){
     Column(
         modifier = Modifier
             .padding(paddingValues)
@@ -94,12 +95,15 @@ fun ContentHomeView(paddingValues: PaddingValues){
         MainOutlinedButton(
             buttonTitle = "Calculate",
             onClick = {
-                if (price.isEmpty() || discount.isEmpty()) {
-                    showAlert = true
-                    return@MainOutlinedButton
+                val result = calculateViewModel.calculate(
+                    price = price,
+                    discount = discount
+                )
+                showAlert = result.second.second
+                if (!showAlert){
+                    discountPrice = result.first
+                    totalDiscount = result.second.first
                 }
-                discountPrice = calculatePrice(price.toDouble(), discount.toDouble())
-                totalDiscount = calculateDiscount(price.toDouble(), discount.toDouble())
             }
         )
         MainOutlinedButton(
@@ -144,13 +148,4 @@ fun CustomAlert(
             }
         }
     )
-}
-
-fun calculatePrice(price: Double, discount: Double): Double{
-    val discount = calculateDiscount(price, discount)
-    return kotlin.math.round((price - discount) * 100) / 100.0
-}
-
-fun calculateDiscount(price: Double, discount: Double): Double {
-    return kotlin.math.round(price * (1 - discount / 100) * 100) / 100.0
 }
