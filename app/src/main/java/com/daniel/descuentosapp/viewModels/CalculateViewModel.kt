@@ -1,10 +1,10 @@
 package com.daniel.descuentosapp.viewModels
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.daniel.descuentosapp.model.CalculateState
 
 /***
  * Project: DescuentosApp
@@ -14,48 +14,34 @@ import androidx.lifecycle.ViewModel
  * All rights reserved 2025.
  **/
 class CalculateViewModel: ViewModel() {
-
-    var price by mutableStateOf("")
+    var state by mutableStateOf(CalculateState())
         private set
 
-    var discount by mutableStateOf("")
-        private set
-
-    var discountPrice: Double by mutableDoubleStateOf(0.0)
-        private set
-
-    var totalPrice: Double by mutableDoubleStateOf(0.0)
-        private set
-
-    var showAlert: Boolean by mutableStateOf(false)
-        private set
-
-    fun onValueChange(attribute: String, value: String){
-        when (attribute) {
-            "price" -> price = value
-            "discount" -> discount = value
-        }
+    fun onValue(attribute: String, value: String){
+        state = state.copy(
+            price = if(attribute == "price") value else state.price,
+            discount = if(attribute == "discount") value else state.discount
+        )
     }
 
-    fun clearValues(){
-        price = ""
-        discount = ""
-        discountPrice = 0.0
-        totalPrice = 0.0
+    fun clearState(){
+        state = CalculateState()
     }
 
     fun calculate(){
-        if (price.isEmpty() || discount.isEmpty()) {
-            showAlert = true
+        if (state.price.isEmpty() || state.discount.isEmpty()) {
+            changeShowAlert()
             return
         }
-        discountPrice = calculatePrice(
-            price.toDouble(),
-            discount.toDouble()
-        )
-        totalPrice = calculateDiscount(
-            price.toDouble(),
-            discount.toDouble()
+        state = state.copy(
+            discountPrice = calculatePrice(
+                state.price.toDouble(),
+                state.discount.toDouble()
+            ),
+            totalPrice =  calculateDiscount(
+                state.price.toDouble(),
+                state.discount.toDouble()
+            )
         )
     }
 
@@ -68,7 +54,10 @@ class CalculateViewModel: ViewModel() {
         return kotlin.math.round(price * (1 - discount / 100) * 100) / 100.0
     }
 
-    fun hideAlert(){
-        showAlert = false
+    fun changeShowAlert(){
+        state = state.copy(
+            showAlert = !state.showAlert
+        )
     }
+
 }

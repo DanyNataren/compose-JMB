@@ -54,27 +54,27 @@ fun ContentHomeView(paddingValues: PaddingValues, calculateViewModel: CalculateV
             .padding(horizontal = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
+        val state = calculateViewModel.state
         TwoCards(
             title1 = "Total",
-            number1 = calculateViewModel.totalPrice,
+            number1 = state.totalPrice,
             title2 = "Discount",
-            number2 = calculateViewModel.discountPrice
+            number2 = state.discountPrice
         )
         Space(
             height = 10.dp
         )
         MainTextField(
-            value = calculateViewModel.price,
-            onValueChange = { calculateViewModel.onValueChange("price", it) },
+            value = state.price,
+            onValueChange = { calculateViewModel.onValue("price", it) },
             label = "Price",
             keyBoarOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             )
         )
         MainTextField(
-            value = calculateViewModel.discount,
-            onValueChange = { calculateViewModel.onValueChange("discount",it) },
+            value = state.discount,
+            onValueChange = { calculateViewModel.onValue("discount",it) },
             label = "Discount",
             keyBoarOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -93,15 +93,15 @@ fun ContentHomeView(paddingValues: PaddingValues, calculateViewModel: CalculateV
             buttonTitle = "Clear",
             contentColor = MaterialTheme.colorScheme.error,
             onClick = {
-                calculateViewModel.clearValues()
+                calculateViewModel.clearState()
             }
         )
-        if (calculateViewModel.showAlert){
+        if (state.showAlert){
             CustomAlert(
                 title = "Error",
                 message = "Please set a price and a discount",
                 confirmText = "Ok",
-                onConfirmClick = { calculateViewModel.hideAlert() },
+                onConfirmClick = { calculateViewModel.clearState() },
             )
         }
     }

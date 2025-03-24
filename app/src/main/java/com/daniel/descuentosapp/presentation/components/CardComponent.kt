@@ -67,7 +67,7 @@ fun MainCard(title: String, number: Double, modifier: Modifier = Modifier){
                 .padding(16.dp)
         ) {
             Text(title, color = Color.Black, fontSize = 20.sp)
-            Text("$number", color = Color.Black, fontSize = 20.sp)
+            Text("$$number", color = Color.Black, fontSize = 20.sp)
         }
     }
 }
