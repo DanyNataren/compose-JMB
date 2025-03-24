@@ -11,11 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,31 +54,27 @@ fun ContentHomeView(paddingValues: PaddingValues, calculateViewModel: CalculateV
             .padding(horizontal = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        var price by remember { mutableStateOf("") }
-        var discount by remember { mutableStateOf("") }
-        var discountPrice by remember { mutableDoubleStateOf(0.0) }
-        var totalDiscount by remember { mutableDoubleStateOf(0.0) }
-        var showAlert by remember { mutableStateOf(false) }
+
         TwoCards(
             title1 = "Total",
-            number1 = totalDiscount,
+            number1 = calculateViewModel.totalPrice,
             title2 = "Discount",
-            number2 = discountPrice
+            number2 = calculateViewModel.discountPrice
         )
         Space(
             height = 10.dp
         )
         MainTextField(
-            value = price,
-            onValueChange = { price = it },
+            value = calculateViewModel.price,
+            onValueChange = { calculateViewModel.onValueChange("price", it) },
             label = "Price",
             keyBoarOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             )
         )
         MainTextField(
-            value = discount,
-            onValueChange = { discount = it },
+            value = calculateViewModel.discount,
+            onValueChange = { calculateViewModel.onValueChange("discount",it) },
             label = "Discount",
             keyBoarOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -95,34 +86,22 @@ fun ContentHomeView(paddingValues: PaddingValues, calculateViewModel: CalculateV
         MainOutlinedButton(
             buttonTitle = "Calculate",
             onClick = {
-                val result = calculateViewModel.calculate(
-                    price = price,
-                    discount = discount
-                )
-                showAlert = result.second.second
-                if (!showAlert){
-                    discountPrice = result.first
-                    totalDiscount = result.second.first
-                }
+                calculateViewModel.calculate()
             }
         )
         MainOutlinedButton(
             buttonTitle = "Clear",
             contentColor = MaterialTheme.colorScheme.error,
             onClick = {
-                discount=""
-                price=""
-                discountPrice=0.0
-                totalDiscount=0.0
+                calculateViewModel.clearValues()
             }
         )
-        if (showAlert){
+        if (calculateViewModel.showAlert){
             CustomAlert(
                 title = "Error",
                 message = "Please set a price and a discount",
                 confirmText = "Ok",
-                onConfirmClick = { showAlert = false },
-                onDismissClick = { showAlert = false }
+                onConfirmClick = { calculateViewModel.hideAlert() },
             )
         }
     }
@@ -133,11 +112,10 @@ fun CustomAlert(
     title: String,
     message: String,
     confirmText: String,
-    onConfirmClick: () -> Unit,
-    onDismissClick: () -> Unit
+    onConfirmClick: () -> Unit
 ) {
     AlertDialog(
-        onDismissRequest = onDismissClick,
+        onDismissRequest = onConfirmClick,
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {

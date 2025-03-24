@@ -1,5 +1,9 @@
 package com.daniel.descuentosapp.viewModels
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 
 /***
@@ -11,24 +15,49 @@ import androidx.lifecycle.ViewModel
  **/
 class CalculateViewModel: ViewModel() {
 
-    fun calculate(price: String, discount: String): Pair<Double, Pair<Double, Boolean>>{
-        var discountPrice = 0.0
-        var totalDiscount = 0.0
+    var price by mutableStateOf("")
+        private set
+
+    var discount by mutableStateOf("")
+        private set
+
+    var discountPrice: Double by mutableDoubleStateOf(0.0)
+        private set
+
+    var totalPrice: Double by mutableDoubleStateOf(0.0)
+        private set
+
+    var showAlert: Boolean by mutableStateOf(false)
+        private set
+
+    fun onValueChange(attribute: String, value: String){
+        when (attribute) {
+            "price" -> price = value
+            "discount" -> discount = value
+        }
+    }
+
+    fun clearValues(){
+        price = ""
+        discount = ""
+        discountPrice = 0.0
+        totalPrice = 0.0
+    }
+
+    fun calculate(){
         if (price.isEmpty() || discount.isEmpty()) {
-            return Pair(discountPrice, Pair(totalDiscount, true))
+            showAlert = true
+            return
         }
         discountPrice = calculatePrice(
             price.toDouble(),
             discount.toDouble()
         )
-        totalDiscount = calculateDiscount(
+        totalPrice = calculateDiscount(
             price.toDouble(),
             discount.toDouble()
         )
-        return Pair(discountPrice, Pair(totalDiscount, false))
     }
-
-
 
     private fun calculatePrice(price: Double, discount: Double): Double{
         val discount = calculateDiscount(price, discount)
@@ -37,5 +66,9 @@ class CalculateViewModel: ViewModel() {
 
     private fun calculateDiscount(price: Double, discount: Double): Double {
         return kotlin.math.round(price * (1 - discount / 100) * 100) / 100.0
+    }
+
+    fun hideAlert(){
+        showAlert = false
     }
 }
