@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Translate App</string>
+    <string name="title">Hola mundo</string>
+    <string name="subtitle">El mundo es tuyo</string>
+    <string name="default_dropdown_language_option">Mismo del sistema</string>
+    <string name="spanish_dropdown_language_option">Español</string>
+    <string name="english_dropdown_language_option">Inglés</string>
+    <string name="greeting">Hola a todos!</string>
+</resources>

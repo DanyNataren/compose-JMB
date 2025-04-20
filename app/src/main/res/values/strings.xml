@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Translate App</string>
+    <string name="title">Hello World</string>
+    <string name="subtitle">The world is yours</string>
+    <string name="default_dropdown_language_option">System Default</string>
+    <string name="spanish_dropdown_language_option">Spanish</string>
+    <string name="english_dropdown_language_option">English</string>
+    <string name="greeting">Hello all</string>
+</resources>
