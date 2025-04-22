@@ -2,6 +2,7 @@ package com.example.gamesapp.repositories
 
 import com.example.gamesapp.data.ApiGames
 import com.example.gamesapp.models.GameModel
+import com.example.gamesapp.models.GamesModel
 import javax.inject.Inject
 
 /***
@@ -23,6 +24,13 @@ class GamesRepository @Inject constructor(private val apiGames: ApiGames) {
         val response = apiGames.getGameById(id)
         if (response.isSuccessful)
             return response.body()
+        return null
+    }
+
+    suspend fun getGamesByName(name: String): List<GameModel>? {
+        val response = apiGames.searchGames(name)
+        if (response.isSuccessful)
+            return response.body()?.results
         return null
     }
 }

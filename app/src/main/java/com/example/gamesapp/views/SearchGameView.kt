@@ -2,12 +2,12 @@ package com.example.gamesapp.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,18 +18,22 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.gamesapp.utils.Constants
 import com.example.gamesapp.viewmodels.GamesViewModel
+import kotlinx.coroutines.launch
 
 /***
  * Project: Games App
@@ -41,18 +45,24 @@ import com.example.gamesapp.viewmodels.GamesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchGameView(viewModel: GamesViewModel, navController: NavController){
+fun SearchGameView(viewModel: GamesViewModel, navController: NavController) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     var query by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(true) }
-    val games by viewModel.games.collectAsState()
+    val gamesSearched by viewModel.gamesSearched.collectAsState()
     Surface(color = MaterialTheme.colorScheme.surface) {
         SearchBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
             query = query,
-            onQueryChange = { query = it },
-            onSearch = { active = false },
+            onQueryChange = {
+                query = it
+                viewModel.searchGames(query)
+            },
+            onSearch = {
+                keyboardController?.hide()
+            },
             active = active,
             onActiveChange = { active = it },
             placeholder = { Text("Search...") },
@@ -69,28 +79,25 @@ fun SearchGameView(viewModel: GamesViewModel, navController: NavController){
                 containerColor = MaterialTheme.colorScheme.surface,
             )
         ) {
-            // Evita renderizar resultados si no quieres el fondo
-            if (active && query.isNotEmpty()) {
-                val filteredGames = games.filter { it.name.contains(query, ignoreCase = true) }
-                Column(
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(vertical = 10.dp)
-                ) {
-                    filteredGames.forEach {
-                        Text(
-                            it.name,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .padding(bottom = 10.dp, start = 10.dp)
-                                .clickable {
-                                    navController.navigate(Constants.DETAILS_VIEW + "/${it.id}")
-                                }
-                        )
-                    }
+            LazyColumn(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(vertical = 10.dp)
+            ) {
+                items(gamesSearched) {
+                    Text(
+                        it.name,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(bottom = 10.dp, start = 10.dp)
+                            .clickable {
+                                navController.navigate(Constants.DETAILS_VIEW + "/${it.id}")
+                            }
+                    )
                 }
             }
+
         }
     }
 }

@@ -28,6 +28,8 @@ class GamesViewModel @Inject constructor(private val repository: GamesRepository
 {
     var games: MutableStateFlow<List<GameModel>> = MutableStateFlow(emptyList())
         private set
+    var gamesSearched: MutableStateFlow<List<GameModel>> = MutableStateFlow(emptyList())
+        private set
 
     var state by mutableStateOf(GameState())
         private set
@@ -47,7 +49,15 @@ class GamesViewModel @Inject constructor(private val repository: GamesRepository
                 isGamesLoading.value = true
                 games.value = repository.getGames() ?: emptyList()
                 isGamesLoading.value = false
-                println(games.value)
+            }
+        }
+    }
+    fun searchGames(name: String){
+        viewModelScope.launch {
+            withContext(Dispatchers.IO){
+                isGamesLoading.value = true
+                gamesSearched.value = repository.getGamesByName(name) ?: emptyList()
+                isGamesLoading.value = false
             }
         }
     }
