@@ -63,12 +63,14 @@ fun SearchGameView(viewModel: GamesViewModel, navController: NavController) {
             active = active,
             onActiveChange = { active = it },
             placeholder = { Text("Search...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search...") },
+            leadingIcon = {
+                Icon(Icons.Default.Search, "Search...")
+            },
             trailingIcon = {
                 IconButton(onClick = {
                     navController.popBackStack()
                 }) {
-                    Icon(Icons.AutoMirrored.Default.ArrowBackIos, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Default.ArrowBackIos, "Back")
                 }
             },
             enabled = true,
@@ -89,7 +91,8 @@ fun SearchGameView(viewModel: GamesViewModel, navController: NavController) {
                         modifier = Modifier
                             .padding(bottom = 10.dp, start = 10.dp)
                             .clickable {
-                                navController.navigate(Constants.DETAILS_VIEW + "/${it.id}")
+                                navController
+                                    .navigate(Constants.DETAILS_VIEW + "/${it.id}")
                             }
                     )
                 }
