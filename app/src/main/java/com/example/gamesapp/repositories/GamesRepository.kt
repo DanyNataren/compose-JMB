@@ -3,6 +3,7 @@ package com.example.gamesapp.repositories
 import com.example.gamesapp.data.ApiGames
 import com.example.gamesapp.models.GameModel
 import com.example.gamesapp.models.GamesModel
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 /***
@@ -18,6 +19,14 @@ class GamesRepository @Inject constructor(private val apiGames: ApiGames) {
         if (response.isSuccessful)
             return response.body()?.results
         return null
+    }
+
+    suspend fun getGamesPaginated(page: Int, pageSize: Int): List<GameModel>? {
+        delay(3000L)
+        val response = apiGames.getGamesPaging(page, pageSize);
+        if (response.isSuccessful)
+            return  response.body()?.results
+        return  emptyList()
     }
 
     suspend fun getGameById(id: Int): GameModel?{

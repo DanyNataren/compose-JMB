@@ -18,6 +18,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,11 @@ fun SearchGameView(viewModel: GamesViewModel, navController: NavController) {
     var query by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(true) }
     val gamesSearched by viewModel.gamesSearched.collectAsState()
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.cleanGamesSearched()
+        }
+    }
     Surface(color = MaterialTheme.colorScheme.surface) {
         SearchBar(
             modifier = Modifier
@@ -61,7 +67,12 @@ fun SearchGameView(viewModel: GamesViewModel, navController: NavController) {
                 keyboardController?.hide()
             },
             active = active,
-            onActiveChange = { active = it },
+            onActiveChange = {
+                active = it
+                if (!it){
+                    navController.popBackStack()
+                }
+            },
             placeholder = { Text("Search...") },
             leadingIcon = {
                 Icon(Icons.Default.Search, "Search...")

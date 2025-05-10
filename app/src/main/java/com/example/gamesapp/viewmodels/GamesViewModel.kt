@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
+import com.example.gamesapp.data.GamesDataSource
 import com.example.gamesapp.models.GameModel
 import com.example.gamesapp.repositories.GamesRepository
 import com.example.gamesapp.state.GameState
@@ -26,8 +30,6 @@ import javax.inject.Inject
 class GamesViewModel @Inject constructor(private val repository: GamesRepository):
     ViewModel()
 {
-    var games: MutableStateFlow<List<GameModel>> = MutableStateFlow(emptyList())
-        private set
     var gamesSearched: MutableStateFlow<List<GameModel>> = MutableStateFlow(emptyList())
         private set
 
@@ -39,19 +41,11 @@ class GamesViewModel @Inject constructor(private val repository: GamesRepository
 
     var isGameLoading = MutableStateFlow<Boolean>(false)
         private set
-    init {
-        fetchGames()
-    }
 
-    private fun fetchGames(){
-        viewModelScope.launch {
-            withContext(Dispatchers.IO){
-                isGamesLoading.value = true
-                games.value = repository.getGames() ?: emptyList()
-                isGamesLoading.value = false
-            }
-        }
-    }
+    val gamesPage = Pager(PagingConfig(pageSize = 3)){
+        GamesDataSource(repository)
+    }.flow.cachedIn(viewModelScope)
+
     fun searchGames(name: String){
         viewModelScope.launch {
             withContext(Dispatchers.IO){
@@ -60,6 +54,10 @@ class GamesViewModel @Inject constructor(private val repository: GamesRepository
                 isGamesLoading.value = false
             }
         }
+    }
+
+    fun cleanGamesSearched(){
+        gamesSearched.value = emptyList()
     }
 
     fun getGameById(id: Int){

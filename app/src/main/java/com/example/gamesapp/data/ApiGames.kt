@@ -20,6 +20,12 @@ interface ApiGames {
     @GET(GAMEST_ENDPOINT + API_KEY)
     suspend fun getGames(): Response<GamesModel>
 
+    @GET(GAMEST_ENDPOINT + API_KEY)
+    suspend fun getGamesPaging(
+        @Query("page") page: Int,
+        @Query("page_size") pageSize: Int
+    ): Response<GamesModel>
+
     @GET("$GAMEST_ENDPOINT/{id}$API_KEY")
     suspend fun getGameById(@Path(value = "id") id: Int): Response<GameModel>
 
