@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Ruta para archivos temporales de la cámara -->
+    <external-cache-path name="my_images" path="." />
+
+    <!-- Ruta para archivos permanentes de la app -->
+    <external-files-path name="my_files" path="." />
+    
+    <!-- Ruta específica para imágenes guardadas en Pictures -->
+    <external-files-path name="pictures" path="Pictures/" />
+</paths>
